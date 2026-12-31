@@ -110,7 +110,11 @@ README đã được cập nhật lại cho đúng (xem `README.md` ở thư m�
 
 ## Rủi ro và nợ kỹ thuật (chưa làm)
 
-- `server.js` là một file duy nhất, không export gì để unit-test trực tiếp hàm `calc()` — test ở `test/bug7-pricing.test.js` phải spawn cả server thật qua cổng TCP. Nếu sau này thêm nhiều ca tính giá, nên tách `calc()` ra module riêng để test nhanh hơn, không cần mở cổng.
+Review độc lập (mở hội thoại mới, agent không có ngữ cảnh trước đó, chỉ báo cáo — xem `docs/delegation-log.md` mục review) tìm ra 4 điểm. 2 điểm đã sửa (xem commit "fix: address independent review findings..."), 2 điểm dưới đây tôi quyết định **không sửa**, ghi lại rủi ro:
+
+- **`express` chỉ nhận đúng giá trị boolean `true`, các giá trị "truthy" khác (`1`, `"true"`) sẽ bị coi âm thầm là `false`** (`server.js`, dòng `var express = b.express === true ? 1 : 0;`). Tôi giữ nguyên vì `docs/change-request.md` nêu rõ trường này chỉ nhận `true`/`false` (bỏ trống = `false`), nên coi mọi giá trị khác `true` là `false` là đúng đặc tả. Rủi ro: nếu sau này có một client khác (không phải React hiện tại) gửi `express: 1` hoặc chuỗi `"true"`, phiếu sẽ âm thầm thành không gấp mà không có cảnh báo lỗi nào. Nếu xảy ra, nên trả lỗi `400` rõ ràng khi `express` có giá trị không phải boolean, thay vì nuốt lỗi.
+- **`CREATE TABLE` gốc chưa có sẵn cột `express`, phải luôn chạy thêm bước `ALTER TABLE` sau đó** (`server.js`, ngay sau khối `CREATE TABLE IF NOT EXISTS`). Không gây lỗi (có kiểm tra `pragma_table_info` trước khi `ALTER`, không chạy 2 lần), chỉ là hơi rườm rà. Không sửa vì không ảnh hưởng chức năng và sửa lại `CREATE TABLE` gốc không mang lại lợi ích gì cho DB đã tồn tại.
+- `server.js` là một file duy nhất, không export gì để unit-test trực tiếp hàm `calc()` — test phải spawn cả server thật qua cổng TCP. Nếu sau này thêm nhiều ca tính giá, nên tách `calc()` ra module riêng để test nhanh hơn, không cần mở cổng.
 - Không có validation tập trung, mỗi route tự viết điều kiện kiểm tra riêng (vd số điện thoại regex lặp lại logic ở nhiều chỗ nếu mở rộng). Chưa sửa vì ngoài phạm vi được giao.
 - Kết nối SQLite dùng chung cho toàn bộ app, không có cơ chế đóng kết nối khi tắt server (không nghiêm trọng với SQLite nhưng là thói quen chưa chuẩn).
 - `node:sqlite` vẫn là tính năng thử nghiệm (experimental) của Node, chạy sẽ thấy cảnh báo `ExperimentalWarning` — chấp nhận được ở quy mô 1 tiệm giặt nhưng cần lưu ý nếu nâng cấp Node sau này, API có thể đổi.
