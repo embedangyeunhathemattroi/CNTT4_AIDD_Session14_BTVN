@@ -15,6 +15,10 @@ db.exec(`CREATE TABLE IF NOT EXISTS orders (
   status TEXT, received_date TEXT, pickup_date TEXT, delivered_date TEXT
 )`);
 
+// phieu cu khong co cot nay se duoc SQLite dien mac dinh 0 (khong gap), gia giu nguyen
+var hasExpress = db.prepare("SELECT 1 FROM pragma_table_info('orders') WHERE name = 'express'").get();
+if (!hasExpress) db.exec('ALTER TABLE orders ADD COLUMN express INTEGER NOT NULL DEFAULT 0');
+
 function day(n) {
   var d = new Date();
   d.setDate(d.getDate() + n);
@@ -36,7 +40,8 @@ function send(res, code, data) {
 
 function toJson(r) {
   return {id: r.id, customer: r.customer, phone: r.phone, service: r.service, weight: r.weight, total: r.total,
-    status: r.status, receivedDate: r.received_date, pickupDate: r.pickup_date, deliveredDate: r.delivered_date};
+    status: r.status, receivedDate: r.received_date, pickupDate: r.pickup_date, deliveredDate: r.delivered_date,
+    express: !!r.express};
 }
 
 function body(req) {
@@ -50,13 +55,14 @@ function body(req) {
 }
 
 // tinh tien. sua gia thi nho sua ca ben App.jsx
-function calc(service, weight) {
+function calc(service, weight, express) {
   var p = 0;
   if (service == 'wash') p = 15000;
   if (service == 'wash_dry') p = 20000;
   if (service == 'wash_iron') p = 30000;
   var t = p * weight;
   if (weight >= 5) t = t - t * 0.1;
+  if (express) t = t * 1.3;
   return Math.round(t);
 }
 
@@ -84,8 +90,9 @@ const server = createServer(async (req, res) => {
     if (['wash', 'wash_dry', 'wash_iron'].indexOf(b.service) < 0) return send(res, 400, {error: 'Chưa chọn dịch vụ'});
     var w = Number(b.weight);
     if (!(w > 0 && w <= 100)) return send(res, 400, {error: 'Số kg không hợp lệ'});
-    var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,status,received_date,pickup_date,delivered_date) VALUES (?,?,?,?,?,?,?,?,?)')
-      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w), 'received', day(0), day(2), null);
+    var express = b.express === true ? 1 : 0;
+    var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,status,received_date,pickup_date,delivered_date,express) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, express), 'received', day(0), express ? day(0) : day(2), null, express);
     return send(res, 201, toJson(db.prepare('SELECT * FROM orders WHERE id = ?').get(info.lastInsertRowid)));
   }
 
