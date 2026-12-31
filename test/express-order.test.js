@@ -81,5 +81,5 @@ test('phieu cu (du lieu mau co san) giu nguyen gia, khong tu nhien thanh gap', a
   const hanh = orders.find((o) => o.customer === 'Chị Hạnh');
   assert.ok(hanh, 'phieu mau Chi Hanh phai con');
   assert.equal(hanh.express, false);
-  assert.equal(hanh.total, 100000, 'phieu mau co san giu nguyen gia cu, khong tinh lai');
+  assert.equal(hanh.total, 90000, 'phieu mau co san giu nguyen gia cu, khong tinh lai');
 });

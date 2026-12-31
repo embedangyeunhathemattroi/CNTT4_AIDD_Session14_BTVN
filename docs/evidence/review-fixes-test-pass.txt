@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: don dung 5kg giat say duoc giam 10% ca tren man hinh lan khi luu (bug \#7)
+ok 1 - don dung 5kg giat say duoc giam 10% ca tren man hinh lan khi luu (bug \#7)
+  ---
+  duration_ms: 144.6712
+  type: 'test'
+  ...
+# Subtest: don 4kg giat say chua du 5kg thi khong duoc giam
+ok 2 - don 4kg giat say chua du 5kg thi khong duoc giam
+  ---
+  duration_ms: 10.4966
+  type: 'test'
+  ...
+# Subtest: 3kg giat say gap = 78.000 (vi du trong change-request.md)
+ok 3 - 3kg giat say gap = 78.000 (vi du trong change-request.md)
+  ---
+  duration_ms: 149.7724
+  type: 'test'
+  ...
+# Subtest: 5kg giat say gap = 117.000 (giam gia truoc, cong 30% sau)
+ok 4 - 5kg giat say gap = 117.000 (giam gia truoc, cong 30% sau)
+  ---
+  duration_ms: 12.7126
+  type: 'test'
+  ...
+# Subtest: bo trong express thi coi la phieu thuong, hen tra sau 2 ngay
+ok 5 - bo trong express thi coi la phieu thuong, hen tra sau 2 ngay
+  ---
+  duration_ms: 11.0103
+  type: 'test'
+  ...
+# Subtest: phieu cu (du lieu mau co san) giu nguyen gia, khong tu nhien thanh gap
+ok 6 - phieu cu (du lieu mau co san) giu nguyen gia, khong tu nhien thanh gap
+  ---
+  duration_ms: 6.6173
+  type: 'test'
+  ...
+# (node:33368) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: khoi dong server moi (co tinh nang giat gap) tren DB theo schema cu khong lam mat hay doi phieu da co
+ok 7 - khoi dong server moi (co tinh nang giat gap) tren DB theo schema cu khong lam mat hay doi phieu da co
+  ---
+  duration_ms: 281.311
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 553.7383
