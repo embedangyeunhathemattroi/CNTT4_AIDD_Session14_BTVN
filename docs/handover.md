@@ -98,9 +98,15 @@ README đã được cập nhật lại cho đúng (xem `README.md` ở thư m�
 
 ## Yêu cầu đổi: giặt gấp
 
-- **Đã đổi gì**: (điền sau khi hoàn tất triển khai)
-- **Dữ liệu cũ được giữ bằng cách nào, tôi đã thử ra sao**: (điền sau khi hoàn tất triển khai)
-- **Cách quay lại bản trước**: Có bản sao lưu `shop.db` chụp trước khi chạy bản có tính năng giặt gấp tại `docs/evidence/shop.backup-before-express-feature.db`. Muốn quay lại: dừng server, `git checkout <commit trước feature express> -- server.js src/App.jsx`, chép bản sao lưu đè lại thành `shop.db`, chạy lại `npm run build && npm start`.
+- **Đã đổi gì**:
+  - Form nhập phiếu có thêm ô tick "Giặt gấp" (`src/App.jsx`).
+  - Công thức tính tiền (`server.js` hàm `calc()`): giảm giá 10% (nếu đủ 5kg) tính trước, cộng thêm 30% cho phiếu gấp tính sau, làm tròn 1 lần cuối cùng — khớp đúng 2 ví dụ trong `docs/change-request.md` (3kg giặt sấy gấp = 78.000, 5kg giặt sấy gấp = 117.000, đã có trong `test/express-order.test.js`).
+  - Phiếu gấp hẹn trả trong ngày (`pickup_date = hôm nay`); phiếu thường vẫn hẹn trả sau 2 ngày như cũ.
+  - Danh sách phiếu hiện nhãn màu cam "GẤP" bên cạnh tên khách khi `express = true`.
+  - API `POST /api/orders` nhận thêm trường `express` (`true`/`false`, bỏ trống coi là `false`, giữ nguyên các trường và đường dẫn cũ). Mọi phiếu trả về (từ `GET` lẫn `POST`) đều có thêm trường `express`.
+  - Tạm tính trên màn hình (`App.jsx`) dùng đúng công thức và đúng thứ tự phép tính như server nên luôn bằng số lưu vào phiếu (đã kiểm bằng ảnh chụp `docs/evidence/express-1-form-checked.png` và `express-2-list-tag.png`: tạm tính 78.000 và tiền lưu cũng 78.000).
+- **Dữ liệu cũ được giữ bằng cách nào, tôi đã thử ra sao**: Bảng `orders` được thêm cột mới `express INTEGER NOT NULL DEFAULT 0` bằng `ALTER TABLE` (chỉ chạy nếu cột chưa có, kiểm bằng `PRAGMA table_info`), không tạo lại bảng và không đụng tới các dòng đã có — SQLite tự điền `0` (không gấp) cho mọi phiếu cũ, giá (`total`) của các phiếu cũ không bị tính lại. Trước khi chạy bản mới, tôi đã dừng server và sao lưu `shop.db` ra `docs/evidence/shop.backup-before-express-feature.db`. Sau khi chạy bản mới trên đúng `shop.db` thật của tiệm, tôi gọi `GET /api/orders` và xác nhận cả 4 phiếu cũ (#1–#4) giữ nguyên `total` như trước và đều có `express: false`.
+- **Cách quay lại bản trước**: Có bản sao lưu `shop.db` chụp trước khi chạy bản có tính năng giặt gấp tại `docs/evidence/shop.backup-before-express-feature.db`. Muốn quay lại: dừng server, `git revert` (hoặc `git checkout`) lại commit "feat: add express (giặt gấp) laundry orders" cho `server.js`, `src/App.jsx`, `src/style.css`, chép bản sao lưu đè lại thành `shop.db`, chạy lại `npm run build && npm start`.
 
 ## Rủi ro và nợ kỹ thuật (chưa làm)
 
