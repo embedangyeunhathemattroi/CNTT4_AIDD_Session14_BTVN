@@ -1,0 +1,39 @@
+TAP version 13
+# Subtest: don dung 5kg giat say duoc giam 10% ca tren man hinh lan khi luu (bug \#7)
+not ok 1 - don dung 5kg giat say duoc giam 10% ca tren man hinh lan khi luu (bug \#7)
+  ---
+  duration_ms: 152.2901
+  type: 'test'
+  location: 'C:\\Users\\TRONG TIN\\Downloads\\homework-session-14\\laundry-shop\\test\\bug7-pricing.test.js:47:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    5kg giat say phai la 90.000 (giam 10% tu 5kg), server tra ve 100000
+    
+    100000 !== 90000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 90000
+  actual: 100000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/TRONG%20TIN/Downloads/homework-session-14/laundry-shop/test/bug7-pricing.test.js:55:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: don 4kg giat say chua du 5kg thi khong duoc giam
+ok 2 - don 4kg giat say chua du 5kg thi khong duoc giam
+  ---
+  duration_ms: 11.0574
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 414.5637
